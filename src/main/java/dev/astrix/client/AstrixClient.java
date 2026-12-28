@@ -1,0 +1,31 @@
+package dev.astrix.client;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import org.lwjgl.glfw.GLFW;
+
+public final class AstrixClient implements ClientModInitializer {
+    public static final String MOD_ID = "astrix";
+    private static KeyMapping openMenuKey;
+
+    @Override
+    public void onInitializeClient() {
+        AstrixConfig.load();
+
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.astrix.open_menu",
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                KeyMapping.Category.MISC
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenuKey.consumeClick()) {
+                Minecraft.getInstance().setScreen(new AstrixScreen());
+            }
+        });
+    }
+}
